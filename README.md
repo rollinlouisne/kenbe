@@ -1,8 +1,10 @@
 # Kenbe
 
-Kenbe is a marketplace concept for coordinating the delivery of specific goods and services to families in Haiti through local partners.
+Kenbe is a verified-care marketplace designed to help families support loved ones in Haiti by purchasing defined goods and services from local partners. It is not a cash-transfer service.
 
-The application is an early-stage prototype. Payment, partner approval, delivery verification, and payout workflows are under development and are not approved for live-money use. Do not use production payment or payout credentials with local development.
+The intended flow is to select a care need and partner, verify payment, provide the recipient with a single-use redemption voucher, collect delivery evidence, and release the partner payable only after the outcome is verified.
+
+This repository contains an early-stage prototype. The complete payment, partner approval, delivery verification, ledger, and payout safeguards are not yet production-ready. Do not use it to process live transactions.
 
 ## Technology
 
@@ -49,14 +51,6 @@ npx tsc --noEmit
 npx vitest run
 npm run build
 ```
-
-## Business rules currently implemented
-
-- Order amount: USD $50.00 minimum and $5,000.00 maximum.
-- Platform fee: rounded 7% of the order amount, plus $1.00.
-- Haitian phone numbers: eight digits after country code +509. The first digit must be 2, 3, 4, 8, or 9.
-
-Amounts are represented in cents for pricing calculations. The server recalculates fees; client-provided totals are not authoritative.
 
 ## Deployment configuration
 
