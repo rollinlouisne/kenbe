@@ -1,0 +1,251 @@
+// Kenbe — Three-Sided Marketplace
+// Prisma Schema for Supabase PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────
+
+enum UserRole {
+  SENDER
+  PARTNER
+  RECEIVER
+  ADMIN
+}
+
+enum PartnerStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+  REJECTED
+}
+
+enum TransactionStatus {
+  INITIATED
+  ESCROW_HELD
+  IN_TRANSIT
+  READY_FOR_PICKUP
+  COMPLETED
+  CANCELLED
+  REFUNDED
+  DISPUTED
+}
+
+enum TransactionType {
+  CASH_PICKUP
+  MOBILE_MONEY
+  GOODS_DELIVERY
+  BILL_PAYMENT
+}
+
+enum CareCategory {
+  school
+  medical
+  grocery
+  topup
+  bundle
+  gift
+}
+
+enum PayoutStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum PayoutMethod {
+  MONCASH
+  NATCASH
+}
+
+// ─── Users ──────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  firstName String?
+  lastName  String?
+  phone     String?
+  role      UserRole @default(SENDER)
+  avatarUrl String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  sentTransactions     Transaction[] @relation("SenderTransactions")
+  receivedTransactions Transaction[] @relation("ReceiverTransactions")
+  partner              Partner?
+
+  @@index([clerkId])
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+// ─── Partners (Verified Local Businesses) ───────────────
+
+model Partner {
+  id             String        @id @default(cuid())
+  userId         String        @unique
+  businessName   String
+  businessType   String?
+  description    String?
+  address        String
+  city           String
+  category       CareCategory
+  department     String? // Haitian administrative division
+  latitude       Float?
+  longitude      Float?
+  phone          String
+  licenseNumber  String?
+  status         PartnerStatus @default(PENDING)
+  verifiedAt     DateTime?
+  commissionRate Decimal       @default(0.05) @db.Decimal(5, 4)
+  rating         Decimal?      @db.Decimal(3, 2)
+  totalCompleted Int           @default(0)
+  adminNotes     String?
+  reviewedBy     String?
+  payoutMethod   PayoutMethod?
+  payoutPhone    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Relations
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[] @relation("PartnerTransactions")
+
+  @@index([status])
+  @@index([city])
+  @@index([category])
+  @@map("partners")
+}
+
+// ─── Transactions ───────────────────────────────────────
+
+model Transaction {
+  id          String            @id @default(cuid())
+  referenceId String            @unique @default(cuid())
+  type        TransactionType
+  status      TransactionStatus @default(INITIATED)
+
+  // Monetary
+  amount       Decimal @db.Decimal(12, 2)
+  currency     String  @default("HTG")
+  fee          Decimal @default(0) @db.Decimal(12, 2)
+  partnerPayout Decimal @default(0) @db.Decimal(12, 2)
+
+  // Escrow tracking
+  escrowHeldAt     DateTime?
+  escrowReleasedAt DateTime?
+
+  // Stripe tracking
+  stripeSessionId       String?
+  stripePaymentIntentId String?
+
+  // Pickup / delivery details
+  pickupCode      String?
+  pickupExpiresAt DateTime?
+  notes           String?
+  proofUrl        String?
+
+  // Receiver feedback
+  thankYouMessage String?
+  thankYouSentAt  DateTime?
+
+  // Admin override
+  overrideReason String?
+  overrideBy     String?
+
+  // Payout tracking
+  payoutStatus   PayoutStatus?
+  payoutTxnId    String?
+  payoutMethod   PayoutMethod?
+  payoutPaidAt   DateTime?
+
+  // Timestamps
+  completedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  senderId   String
+  sender     User     @relation("SenderTransactions", fields: [senderId], references: [id])
+  receiverId String
+  receiver   User     @relation("ReceiverTransactions", fields: [receiverId], references: [id])
+  partnerId  String?
+  partner    Partner? @relation("PartnerTransactions", fields: [partnerId], references: [id])
+
+  transactionEvents TransactionEvent[]
+  ledgerEntries LedgerEntry[]
+  proofs Proof[]
+
+  @@index([referenceId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([partnerId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("transactions")
+}
+
+// ─── Production Features (Feature Flags) ────────────────
+model ProductionFeature {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String?
+  isEnabled   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("production_features")
+}
+
+// ─── Additional Models ───────────────────────────────────
+model StripeWebhookEvent {
+  id            String   @id @default(cuid())
+  stripeEventId String   @unique
+  createdAt     DateTime @default(now())
+}
+
+model TransactionEvent {
+  id               String   @id @default(cuid())
+  transactionId    String
+  type             String
+  details          Json
+  idempotencyKey   String   @unique
+  createdAt        DateTime @default(now())
+  transaction      Transaction @relation(fields: [transactionId], references: [id])
+}
+
+model LedgerEntry {
+  id               String   @id @default(cuid())
+  transactionId    String
+  account          String
+  direction        String
+  amountCents      Int
+  description      String?
+  idempotencyKey   String   @unique
+  createdAt        DateTime @default(now())
+  transaction      Transaction @relation(fields: [transactionId], references: [id])
+}
+
+model Proof {
+  id            String   @id @default(cuid())
+  transactionId String
+  path          String
+  contentType   String
+  size          Int
+  createdAt     DateTime @default(now())
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+}

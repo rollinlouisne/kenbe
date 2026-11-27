@@ -1,0 +1,472 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #000000;
+  --foreground: #FFFFFF;
+
+  /* Revolut-inspired Kenbe design tokens */
+  --kenbe-dark: #FFFFFF;
+  --kenbe-accent: #FFFFFF;
+  --kenbe-forest: #191C1F;
+  --kenbe-olive: #2B2E31;
+  --kenbe-nearblack: #FFFFFF;
+  --kenbe-charcoal: #C9C9CD;
+  --kenbe-yellow: #E6E6E6;
+  --kenbe-teal: #191C1F;
+  --kenbe-warning: #E6E6E6;
+  --kenbe-error: #D8D8D8;
+  --kenbe-trust: #FFFFFF;
+
+  --kenbe-dark-brand: #0B0B0C;
+
+  /* Surfaces */
+  --kenbe-surface: #191C1F;
+  --kenbe-surface-hover: #2B2E31;
+  --kenbe-surface-disabled: #2B2E31;
+  --kenbe-muted: #717173;
+
+  /* Borders */
+  --kenbe-border: #1F1F1F;
+  --kenbe-border-hover: #717173;
+  --kenbe-border-nav: #1F1F1F;
+
+  /* Primary Button styles */
+  --kenbe-btn-primary-bg: #1F1F1F;
+  --kenbe-btn-primary-text: #FFFFFF;
+  --kenbe-btn-primary-hover-bg: #2B2E31;
+  --kenbe-btn-primary-hover-text: #FFFFFF;
+
+  /* Radius */
+  --kenbe-radius-card: 10px;
+  --kenbe-radius-pill: 9999px;
+  --kenbe-radius-badge: 16px;
+  --kenbe-radius-modal: 16px;
+
+  /* Category colors (preserved) */
+  --cat-tuition: #6366f1;
+  --cat-medical: #ef4444;
+  --cat-grocery: #22c55e;
+  --cat-mobile: #3b82f6;
+  --cat-bundle: #f59e0b;
+  --cat-gifts: #ec4899;
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #FFFFFF;
+
+  --kenbe-dark: #FFFFFF;
+  --kenbe-nearblack: #FFFFFF;
+  --kenbe-charcoal: #C9C9CD;
+
+  /* Surfaces */
+  --kenbe-surface: #191C1F;
+  --kenbe-surface-hover: #2B2E31;
+  --kenbe-surface-disabled: #2B2E31;
+
+  /* Borders */
+  --kenbe-border: #1F1F1F;
+  --kenbe-border-hover: #717173;
+  --kenbe-border-nav: #1F1F1F;
+
+  /* Primary Button Overrides for Dark Mode */
+  --kenbe-btn-primary-bg: #1F1F1F;
+  --kenbe-btn-primary-text: #FFFFFF;
+  --kenbe-btn-primary-hover-bg: #2B2E31;
+  --kenbe-btn-primary-hover-text: #FFFFFF;
+}
+
+@layer base {
+  * {
+    border-color: var(--kenbe-border);
+  }
+
+  body {
+    color: var(--foreground);
+    background: var(--background);
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Focus states — visible keyboard navigation */
+  :focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ─── Cards ───────────────────────────────────────── */
+  .kenbe-card {
+    background: var(--kenbe-surface);
+    border: 1px solid var(--kenbe-border);
+    border-radius: 22.5px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .kenbe-card:hover {
+    border-color: var(--kenbe-border-hover);
+    background: var(--kenbe-surface-hover);
+  }
+
+  .kenbe-card-selected {
+    border-color: var(--kenbe-accent);
+    box-shadow: 0 0 0 2px rgba(159, 232, 112, 0.15);
+  }
+
+  /* ─── Primary Button (Filled CTA) ────────────────── */
+  .kenbe-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--kenbe-btn-primary-bg);
+    color: var(--kenbe-btn-primary-text);
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22px;
+    padding: 10px 24px;
+    border-radius: var(--kenbe-radius-pill);
+    border: 1px solid var(--kenbe-btn-primary-bg);
+    height: 42px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    text-decoration: none;
+  }
+
+  .kenbe-btn-primary:hover {
+    background: var(--kenbe-btn-primary-hover-bg);
+    color: var(--kenbe-btn-primary-hover-text);
+  }
+
+  .kenbe-btn-primary:active {
+    background: var(--kenbe-nearblack);
+    color: var(--kenbe-accent);
+  }
+
+  .kenbe-btn-primary:disabled,
+  .kenbe-btn-primary[aria-disabled="true"] {
+    background: var(--kenbe-charcoal);
+    color: #FFFFFF;
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: var(--kenbe-charcoal);
+  }
+
+  /* Compact primary variant (for nav / inline) */
+  .kenbe-btn-primary-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--kenbe-btn-primary-bg);
+    color: var(--kenbe-btn-primary-text);
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22px;
+    padding: 10px 20px;
+    border-radius: var(--kenbe-radius-pill);
+    border: 1px solid var(--kenbe-btn-primary-bg);
+    height: 44px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    text-decoration: none;
+  }
+
+  .kenbe-btn-primary-sm:hover {
+    background: var(--kenbe-btn-primary-hover-bg);
+    color: var(--kenbe-btn-primary-hover-text);
+  }
+
+  /* ─── Ghost Button (Outline) ─────────────────────── */
+  .kenbe-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--kenbe-dark);
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 26px;
+    padding: 8px 12px;
+    border-radius: var(--kenbe-radius-pill);
+    border: 2px solid #FFFFFF;
+    height: auto;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    text-decoration: none;
+  }
+
+  .kenbe-btn-ghost:hover {
+    background: var(--kenbe-accent);
+    color: var(--kenbe-dark);
+    border-color: var(--kenbe-accent);
+  }
+
+  .kenbe-btn-ghost:active {
+    background: var(--kenbe-yellow);
+    color: var(--kenbe-nearblack);
+    border-color: var(--kenbe-yellow);
+  }
+
+  .kenbe-btn-ghost:disabled,
+  .kenbe-btn-ghost[aria-disabled="true"] {
+    background: transparent;
+    color: var(--kenbe-charcoal);
+    border-color: var(--kenbe-charcoal);
+    cursor: not-allowed;
+  }
+
+  /* ─── Tertiary Button (Text Link) ────────────────── */
+  .kenbe-btn-tertiary {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    color: var(--kenbe-dark);
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    text-decoration: underline solid var(--kenbe-dark) 2px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .kenbe-btn-tertiary:hover {
+    color: var(--kenbe-forest);
+    text-decoration-thickness: 3px;
+  }
+
+  .kenbe-btn-tertiary:active {
+    color: var(--kenbe-trust);
+  }
+
+  .kenbe-btn-tertiary:disabled {
+    color: var(--kenbe-charcoal);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+
+  /* ─── Secondary Button (kept for backward compat) ── */
+  .kenbe-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--kenbe-dark);
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 26px;
+    padding: 8px 12px;
+    border-radius: var(--kenbe-radius-pill);
+    border: 2px solid #FFFFFF;
+    height: auto;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    text-decoration: none;
+  }
+
+  .kenbe-btn-secondary:hover {
+    background: var(--kenbe-accent);
+    color: var(--kenbe-dark);
+    border-color: var(--kenbe-accent);
+  }
+
+  /* ─── Inputs ─────────────────────────────────────── */
+  .kenbe-input {
+    width: 100%;
+    background: var(--kenbe-surface);
+    border: 1px solid var(--kenbe-charcoal);
+    border-radius: var(--kenbe-radius-card);
+    padding: 12px 16px;
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--kenbe-dark);
+    line-height: 24px;
+    height: 44px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+  }
+
+  .kenbe-input:focus {
+    border-color: var(--kenbe-accent);
+    border-width: 2px;
+    box-shadow: 0 0 0 3px rgba(159, 232, 112, 0.1);
+    padding: 11px 15px; /* compensate for 2px border */
+  }
+
+  .kenbe-input::placeholder {
+    color: var(--kenbe-charcoal);
+    opacity: 0.6;
+  }
+
+  .kenbe-input-error {
+    border-color: var(--kenbe-error);
+    border-width: 2px;
+    box-shadow: 0 0 0 3px rgba(203, 39, 47, 0.1);
+    padding: 11px 15px;
+  }
+
+  .kenbe-input:disabled {
+    background: var(--kenbe-surface-disabled);
+    border-color: #C0C0C0;
+    color: var(--kenbe-charcoal);
+  }
+
+  /* ─── Select / Dropdown ──────────────────────────── */
+  .kenbe-select {
+    width: 100%;
+    background: var(--kenbe-surface);
+    border: 1px solid var(--kenbe-charcoal);
+    border-radius: var(--kenbe-radius-card);
+    padding: 12px 16px 12px 12px;
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--kenbe-dark);
+    height: 44px;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .kenbe-select:hover {
+    background: var(--kenbe-surface-hover);
+  }
+
+  .kenbe-select:focus {
+    border-color: var(--kenbe-accent);
+    border-width: 2px;
+    box-shadow: 0 0 0 3px rgba(159, 232, 112, 0.1);
+  }
+
+  /* ─── Labels ─────────────────────────────────────── */
+  .kenbe-label {
+    display: block;
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--kenbe-nearblack);
+    line-height: 22px;
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+  }
+
+  .kenbe-label-required::after {
+    content: " *";
+    color: var(--kenbe-error);
+  }
+
+  /* ─── Badges ─────────────────────────────────────── */
+  .kenbe-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FFFFFF;
+    color: #1F1F1F;
+    font-family: var(--font-inter), -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: var(--kenbe-radius-badge);
+    height: 24px;
+    line-height: 1;
+  }
+
+  .kenbe-badge-success {
+    background: var(--kenbe-teal);
+    color: var(--kenbe-trust);
+  }
+
+  .kenbe-badge-warning {
+    background: var(--kenbe-warning);
+    color: var(--kenbe-nearblack);
+  }
+
+  .kenbe-badge-error {
+    background: var(--kenbe-error);
+    color: #FFFFFF;
+  }
+
+  .kenbe-badge-neutral {
+    background: var(--kenbe-surface-disabled);
+    color: var(--kenbe-charcoal);
+  }
+
+  /* ─── Modal ──────────────────────────────────────── */
+  .kenbe-modal {
+    background: var(--kenbe-surface);
+    border-radius: var(--kenbe-radius-modal);
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+    border: none;
+    max-width: 90vw;
+    width: 600px;
+  }
+
+  .kenbe-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(22, 51, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 50;
+  }
+
+  /* ─── Links ──────────────────────────────────────── */
+  .kenbe-link {
+    color: var(--kenbe-dark);
+    font-weight: 600;
+    text-decoration: underline solid var(--kenbe-dark) 2px;
+    transition: color 0.2s ease, text-decoration-thickness 0.2s ease;
+  }
+
+  .kenbe-link:hover {
+    color: var(--kenbe-forest);
+    text-decoration-thickness: 3px;
+  }
+
+  .kenbe-link:active {
+    color: var(--kenbe-trust);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  input,
+  textarea,
+  select {
+    background: #191C1F;
+    color: #FFFFFF;
+  }
+
+  button,
+  a {
+    transition-duration: 180ms;
+  }
+}
